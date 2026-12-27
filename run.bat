@@ -2,6 +2,7 @@
 setlocal
 cd /d "%~dp0"
 set "PY=.venv\Scripts\python.exe"
+set "PYTHONUTF8=1"
 
 if not exist "%PY%" (
   echo [UltraView] Lan dau chay: dang tao moi truong Python...
