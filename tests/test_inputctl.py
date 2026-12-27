@@ -65,6 +65,23 @@ def test_dispatcher_rejects_unknown_button_and_empty_key():
     assert not any(c[0] == "key" for c in fake.calls)
 
 
+def test_release_all_releases_held_keys_and_buttons():
+    fake = FakeBackend()
+    d = InputDispatcher(fake, MON)
+    d.handle({"type": "key_down", "key": "shift"})
+    d.handle({"type": "mouse_down", "button": "left", "x": 0, "y": 0})
+    d.handle({"type": "key_down", "char": "a"})
+    d.handle({"type": "key_up", "char": "a"})
+    fake.calls.clear()
+    d.release_all()
+    assert sorted(fake.calls, key=str) == sorted(
+        [("key", {"key": "shift"}, False), ("button", "left", False)], key=str
+    )
+    fake.calls.clear()
+    d.release_all()
+    assert fake.calls == []
+
+
 def test_dispatcher_survives_backend_errors():
     class Boom(FakeBackend):
         def key(self, spec, down):

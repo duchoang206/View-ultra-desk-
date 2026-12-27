@@ -40,12 +40,21 @@ class InputDispatcher:
     def __init__(self, backend, monitor: dict) -> None:
         self.backend = backend
         self.monitor = monitor
+        self._held_keys: set[tuple] = set()
+        self._held_buttons: set[str] = set()
 
     def handle(self, msg: dict) -> None:
         try:
             self._handle(msg)
         except Exception as exc:  # noqa: BLE001 - input must never kill the session
             log.debug("dropped input %r: %s", msg, exc)
+
+    def release_all(self) -> None:
+        """Release every key/button the viewer left pressed (e.g. connection dropped)."""
+        for spec in list(self._held_keys):
+            self.handle({"type": "key_up", **dict(spec)})
+        for button in list(self._held_buttons):
+            self.handle({"type": "mouse_up", "button": button})
 
     def _move(self, msg: dict) -> None:
         x, y = to_screen_xy(msg["x"], msg["y"], self.monitor)
@@ -61,7 +70,9 @@ class InputDispatcher:
                 return
             if "x" in msg and "y" in msg:
                 self._move(msg)
-            self.backend.button(button, kind == "mouse_down")
+            down = kind == "mouse_down"
+            (self._held_buttons.add if down else self._held_buttons.discard)(button)
+            self.backend.button(button, down)
         elif kind == "scroll":
             dy = max(-MAX_SCROLL_STEPS, min(MAX_SCROLL_STEPS, int(msg.get("dy", 0))))
             if dy:
@@ -69,7 +80,10 @@ class InputDispatcher:
         elif kind in ("key_down", "key_up"):
             spec = _key_spec(msg)
             if spec:
-                self.backend.key(spec, kind == "key_down")
+                down = kind == "key_down"
+                frozen = tuple(spec.items())
+                (self._held_keys.add if down else self._held_keys.discard)(frozen)
+                self.backend.key(spec, down)
 
 
 def make_backend():
