@@ -26,8 +26,8 @@ def char_to_keysym(char: str) -> int:
 
 
 class X11Backend:
-    def __init__(self) -> None:
-        self._d = display.Display()
+    def __init__(self, x_display=None) -> None:
+        self._d = x_display or display.Display()
         self._shift_down = False
         self._shift_kc = self._d.keysym_to_keycode(XK.string_to_keysym("Shift_L"))
 
