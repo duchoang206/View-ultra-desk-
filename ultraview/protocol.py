@@ -78,3 +78,30 @@ def decode(text: str) -> dict:
     if not isinstance(msg, dict):
         raise ValueError("message must be a JSON object")
     return msg
+
+
+_URL_IN_TEXT = re.compile(r"(?:https?|wss?)://[^\s<>\"']+", re.IGNORECASE)
+_IP_IN_TEXT = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?\b")
+_TUNNEL_HOST = re.compile(r"\b[a-z0-9-]+\.trycloudflare\.com\b", re.IGNORECASE)
+_PASSWORD_IN_TEXT = re.compile(r"(?<![\d.:])\d{6}(?![\d.])")
+
+
+def format_invite(link: str, password: str) -> str:
+    """Text the sharer pastes into a chat; the viewer can paste it back whole."""
+    return f"UltraView\nLink: {link}\nMật khẩu: {password}"
+
+
+def parse_invite(text: str) -> tuple[str, str | None]:
+    """Pull (target, password) out of a pasted link, IP or whole invite message."""
+    raw = (text or "").strip()
+    target = None
+    for pattern in (_URL_IN_TEXT, _TUNNEL_HOST, _IP_IN_TEXT):
+        match = pattern.search(raw)
+        if match:
+            target = match.group(0).rstrip(".,;)")
+            break
+    if target is None:
+        return raw, None
+    rest = raw.replace(target, " ")
+    pw = _PASSWORD_IN_TEXT.search(rest)
+    return target, (pw.group(0) if pw else None)
