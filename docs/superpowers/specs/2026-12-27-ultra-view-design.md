@@ -45,8 +45,9 @@ server trung gian riêng với ID ngắn, macOS.
 | **B. Cloudflare quick tunnel** | Không tài khoản, chạy app là dùng; link dài, đổi mỗi lần, dịch vụ "để thử nghiệm" | **Người dùng chọn** |
 | C. Server trung gian tự dựng | ID ngắn giống UltraViewer; phải thuê và vận hành server | Bỏ |
 
-Ngôn ngữ: Python (chụp màn hình bằng `mss`, điều khiển bằng `pynput`, chạy cả Windows lẫn
-X11; Node yếu khoản này). Giao tiếp: WebSocket (`websockets`) vì đường hầm Cloudflare chỉ
+Ngôn ngữ: Python (chụp màn hình bằng `mss`, chạy cả Windows lẫn X11; Node yếu khoản này).
+Điều khiển chuột/phím tự viết: Windows dùng `SendInput` qua ctypes, Ubuntu dùng XTest qua
+`python-xlib` — không dùng `pynput` vì trên Linux nó kéo theo `evdev` phải biên dịch C. Giao tiếp: WebSocket (`websockets`) vì đường hầm Cloudflare chỉ
 chuyển HTTP/WebSocket. GUI: tkinter + Pillow.
 
 ## Thiết kế
