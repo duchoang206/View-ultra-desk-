@@ -47,8 +47,8 @@ class ViewerClient:
         on_frame,
         on_status,
         on_closed,
-        retries: int = 5,
-        retry_delay: float = 3.0,
+        retries: int = 15,
+        retry_delay: float = 4.0,
         on_connected=lambda info: None,
     ) -> None:
         self.target = target

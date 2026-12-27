@@ -22,7 +22,7 @@ _ARCH = {
     "x86": "386", "i386": "386", "i686": "386",
     "armv7l": "arm", "armv6l": "arm", "arm": "arm",
 }
-DNS_GRACE_SECONDS = 3
+DNS_GRACE_SECONDS = 6
 _IS_WINDOWS = sys.platform.startswith("win")
 
 

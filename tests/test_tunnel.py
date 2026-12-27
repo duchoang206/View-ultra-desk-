@@ -32,3 +32,9 @@ def test_find_tunnel_url_in_banner_line():
 def test_find_tunnel_url_ignores_other_lines():
     assert find_tunnel_url("INF Requesting new quick Tunnel on trycloudflare.com...") is None
     assert find_tunnel_url("INF https://api.trycloudflare.com/tunnel") is None
+
+
+def test_dns_grace_gives_new_hostname_time_to_resolve():
+    from ultraview.tunnel import DNS_GRACE_SECONDS
+
+    assert DNS_GRACE_SECONDS >= 6

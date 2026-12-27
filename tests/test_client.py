@@ -146,3 +146,10 @@ def test_host_stopping_reports_lost_connection(hosts, clients):
     h.stop()
     assert ev.got_closed.wait(5)
     assert ev.closed == ["Mất kết nối với máy kia"]
+
+
+def test_default_retry_window_outlasts_negative_dns_cache():
+    # trycloudflare.com answers NXDOMAIN with a 30 s negative TTL; a viewer that
+    # asked too early must keep trying past that window.
+    c = ViewerClient("x.trycloudflare.com", "1", None, None, None)
+    assert c.retries * c.retry_delay >= 45
