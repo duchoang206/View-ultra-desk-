@@ -8,15 +8,27 @@ if ! command -v python3 >/dev/null 2>&1; then
   sudo apt update && sudo apt install -y python3
 fi
 
-if ! python3 -c "import tkinter, ensurepip" >/dev/null 2>&1; then
-  echo "[UltraView] Can cai them python3-venv va python3-tk (se hoi mat khau sudo)..."
-  sudo apt update
-  sudo apt install -y python3-venv python3-tk
-fi
+need=()
+python3 -c "import tkinter" >/dev/null 2>&1 || need+=(python3-tk)
 
+# Ubuntu ships python3 without venv/pip support until python3-venv is installed,
+# so the only reliable check is to try creating the environment.
 if [ ! -x .venv/bin/python ] || ! .venv/bin/python -m pip --version >/dev/null 2>&1; then
   echo "[UltraView] Lan dau chay: dang tao moi truong Python..."
   rm -rf .venv
+  if ! python3 -m venv .venv >/dev/null 2>&1; then
+    rm -rf .venv
+    need+=(python3-venv)
+  fi
+fi
+
+if [ ${#need[@]} -gt 0 ]; then
+  echo "[UltraView] Can cai them: ${need[*]} (se hoi mat khau sudo)..."
+  sudo apt update
+  sudo apt install -y "${need[@]}"
+fi
+
+if [ ! -x .venv/bin/python ]; then
   python3 -m venv .venv
 fi
 
