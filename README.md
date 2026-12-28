@@ -25,7 +25,7 @@ App nhỏ kiểu UltraViewer / AnyDesk, tự làm bằng Python:
 2. Tải code về:
 
    ```powershell
-   git clone https://github.com/__GITHUB_USER__/ultra-view.git
+   git clone https://github.com/duchoang206/View-ultra-desk-.git ultra-view
    ```
 
 3. Mở thư mục `ultra-view`, **bấm đúp `run.bat`**. Lần đầu app tự tạo môi trường và cài thư viện (mất khoảng 1 phút), những lần sau mở ngay.
@@ -36,7 +36,7 @@ App nhỏ kiểu UltraViewer / AnyDesk, tự làm bằng Python:
 
    ```bash
    sudo apt update && sudo apt install -y git
-   git clone https://github.com/__GITHUB_USER__/ultra-view.git
+   git clone https://github.com/duchoang206/View-ultra-desk-.git ultra-view
    cd ultra-view
    ./run.sh
    ```
